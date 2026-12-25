@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartas que nunca supe cómo entregar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #1a0b2e;
+      --card-bg: #fff9fc;
+      --lavender: #e6d6f5;
+      --lilac: #c8a2e8;
+      --amethyst: #7b4ca0;
+      --plum: #4a235a;
+      --wine: #5e1d45;
+      --rose-gold: #e5b89b;
+      --text-main: #2d1b36;
+      --text-soft: #6b4e78;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #3c1e63 0%, var(--bg-deep) 70%);
+      color: #f7eefc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .sparkle {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: radial-gradient(circle, var(--rose-gold), transparent);
+      border-radius: 50%;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.6); opacity: 0; }
+      20% { opacity: 0.55; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; position: relative; z-index: 1; }
+
+    #lock-screen { min-height: 92vh; display: flex; align-items: center; justify-content: center; }
+    .lock-card {
+      background: rgba(255, 249, 252, 0.08);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(229, 184, 155, 0.35);
+      border-radius: 22px;
+      padding: 2.8rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .lock-card h1 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rose-gold); margin-bottom: 0.6rem; }
+    .lock-card p { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--lavender); margin-bottom: 1.8rem; font-style: italic; }
+    .lock-card input {
+      width: 100%; padding: 0.85rem 1rem; border-radius: 12px;
+      border: 1px solid rgba(200, 162, 232, 0.5);
+      background: rgba(26, 11, 46, 0.65); color: #fff; font-size: 1rem; text-align: center; margin-bottom: 1rem; outline: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--wine), var(--amethyst));
+      color: #fff; border: 1px solid rgba(229, 184, 155, 0.45);
+      padding: 0.8rem 1.8rem; border-radius: 999px; font-weight: 600; cursor: pointer;
+    }
+    .error-msg { color: #ffb3c6; font-size: 0.88rem; margin-top: 0.75rem; min-height: 1.2rem; }
+
+    #app { display: none; }
+    header { text-align: center; margin-bottom: 2rem; }
+    header h1 { font-family: 'Playfair Display', serif; font-size: 2.3rem; color: var(--rose-gold); margin-bottom: 0.4rem; }
+    header p { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--lavender); font-style: italic; }
+
+    .tabs { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.08); color: var(--lavender);
+      border: 1px solid rgba(200, 162, 232, 0.3); padding: 0.55rem 1.2rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+    }
+    .tab-btn.active { background: linear-gradient(135deg, var(--amethyst), var(--wine)); color: #fff; border-color: var(--rose-gold); }
+
+    .countdown-banner {
+      background: rgba(94, 29, 69, 0.45); border: 1px solid rgba(229, 184, 155, 0.35);
+      border-radius: 16px; padding: 0.9rem 1.2rem; text-align: center; margin-bottom: 2rem; font-size: 0.95rem; color: var(--lavender);
+    }
+    .countdown-banner strong { color: var(--rose-gold); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    .envelope {
+      background: linear-gradient(145deg, #f9effa, #ebd9f4); color: var(--text-main);
+      border-radius: 16px; padding: 1.8rem 1.4rem; text-align: center;
+      border: 1px solid rgba(123, 76, 160, 0.35); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s; cursor: pointer;
+    }
+    .envelope:hover:not(.locked) { transform: translateY(-5px); }
+    .envelope.locked { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.35); }
+    .wax-seal {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #8c2f65, var(--wine)); color: var(--rose-gold);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.15rem;
+      border: 2px solid rgba(229, 184, 155, 0.5);
+    }
+    .envelope h3 { font-family: 'Playfair Display', serif; font-size: 1.18rem; color: var(--plum); margin-bottom: 0.35rem; }
+    .envelope .status-tag { font-size: 0.8rem; color: var(--text-soft); font-weight: 500; }
+
+    .panel {
+      display: none; background: var(--card-bg); color: var(--text-main);
+      border-radius: 18px; padding: 2rem; border: 1px solid var(--rose-gold);
+    }
+    .panel.active { display: block; }
+    .panel h2 { font-family: 'Playfair Display', serif; color: var(--plum); margin-bottom: 0.6rem; }
+    .panel textarea {
+      width: 100%; min-height: 220px; padding: 1rem; border-radius: 12px;
+      border: 1px solid var(--lilac); font-family: 'Cormorant Garamond', serif; font-size: 1.2rem;
+      color: var(--text-main); background: #fff; margin: 1rem 0; resize: vertical;
+    }
+    .answer-item { border-left: 3px solid var(--amethyst); padding: 0.75rem 1rem; background: #f5ecfa; border-radius: 0 10px 10px 0; margin-bottom: 1rem; }
+    .answer-item small { color: var(--text-soft); display: block; margin-bottom: 0.25rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(18, 6, 33, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-content {
+      background: var(--card-bg); color: var(--text-main); max-width: 680px; width: 100%;
+      max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 2.2rem 2rem;
+      border: 2px solid var(--rose-gold); position: relative;
+    }
+    .close-btn { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; font-size: 1.6rem; color: var(--plum); cursor: pointer; }
+    .modal-content h2 { font-family: 'Playfair Display', serif; color: var(--plum); font-size: 1.65rem; margin-bottom: 0.5rem; padding-right: 2rem; }
+    .audio-bar { display: flex; align-items: center; gap: 0.65rem; background: #f3e6fa; padding: 0.55rem 0.9rem; border-radius: 999px; margin: 0.75rem 0 1.4rem; font-size: 0.85rem; color: var(--plum); }
+    .audio-bar button { background: var(--wine); color: #fff; border: none; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
+    .letter-body { font-family: 'Cormorant Garamond', serif; font-size: 1.28rem; line-height: 1.75; color: #2d1b36; white-space: pre-line; margin-bottom: 1.8rem; }
+    .question-box { background: #f5ecfa; border: 1px solid var(--lilac); border-radius: 14px; padding: 1.2rem; }
+    .question-box label { display: block; font-weight: 600; color: var(--plum); margin-bottom: 0.6rem; }
+    .question-box textarea { width: 100%; min-height: 95px; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--lilac); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; margin-bottom: 0.8rem; }
+
+    footer { text-align: center; margin-top: 3rem; font-size: 0.82rem; color: rgba(230, 214, 245, 0.55); }
+    .preview-toggle { background: none; border: 1px dashed rgba(229, 184, 155, 0.4); color: var(--rose-gold); padding: 0.3rem 0.85rem; border-radius: 999px; cursor: pointer; font-size: 0.78rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="sparkles" id="sparkles"></div>
+
+  <div id="lock-screen" class="container">
+    <div class="lock-card">
+      <h1>Cartas que nunca supe cómo entregar</h1>
+      <p>Un pequeño buzón privado, guardado con cariño</p>
+      <input type="password" id="pwd-input" placeholder="Escribe la contraseña..." />
+      <br />
+      <button class="btn-primary" onclick="unlockApp()">Abrir buzón</button>
+      <div class="error-msg" id="pwd-error"></div>
+    </div>
+  </div>
+
+  <div id="app" class="container">
+    <header>
+      <h1>Cartas que nunca supe cómo entregar</h1>
+      <p>Seis pedazos de lo que sentí, para leer con calma y con música</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('buzon', this)">💌 Los 6 sobres</button>
+      <button class="tab-btn" onclick="switchTab('respuestas', this)">📝 Tus respuestas</button>
+      <button class="tab-btn" onclick="switchTab('devuelta', this)">✉️ Tu carta de vuelta</button>
+    </div>
+
+    <div id="tab-buzon">
+      <div class="countdown-banner" id="countdown-banner"></div>
+      <div class="grid" id="envelopes-grid"></div>
+    </div>
+
+    <div id="tab-respuestas" class="panel">
+      <h2>Respuestas guardadas</h2>
+      <p style="color: var(--text-soft); margin-bottom: 1.2rem;">Cada vez que respondes una pregunta, queda guardada aquí.</p>
+      <div id="answers-list"></div>
+    </div>
+
+    <div id="tab-devuelta" class="panel">
+      <h2>Tu carta de vuelta</h2>
+      <p style="color: var(--text-soft);">Si algún día quieres responderme con tus propias palabras, este espacio es solo tuyo.</p>
+      <textarea id="reply-letter-text" placeholder="Escribe aquí lo que te nazca..."></textarea>
+      <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="saveReplyLetter()">Sellar y guardar carta</button>
+        <span id="reply-status" style="font-size:0.88rem; color:var(--text-soft);"></span>
+      </div>
+    </div>
+
+    <footer>
+      <div>Hecho con cariño para este cierre de año</div>
+      <button class="preview-toggle" id="preview-btn" onclick="togglePreview()">Activar modo vista previa</button>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="letter-modal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeLetter()">×</button>
+      <h2 id="modal-title"></h2>
+      <div class="audio-bar">
+        <span id="audio-label">♪ musica1.mp3</span>
+        <button id="audio-toggle" onclick="toggleAudio()">Pausar</button>
+        <button id="audio-mute" onclick="toggleMute()">Silenciar</button>
+      </div>
+      <div class="letter-body" id="modal-body"></div>
+      <div class="question-box">
+        <label id="modal-question" for="modal-answer"></label>
+        <textarea id="modal-answer" placeholder="Escribe tu respuesta aquí..."></textarea>
+        <button class="btn-primary" onclick="submitAnswer()">Guardar respuesta</button>
+        <span id="answer-feedback" style="margin-left:0.8rem; font-size:0.88rem; color:var(--plum);"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NPOINT_URL = "https://api.npoint.io/0783fe975948ccdeaaaa";
+    const PASSWORD = "ronibelys sanchez";
+    const LOCAL_KEY = "cartas_buzon_backup_v6";
+    const PURGE_TEST_KEY = "cartas_buzon_purged_te_quiero_v1";
+
+    const LETTERS = [
+      { id: 1, title: "Día 1: Lo que me atrapó de ti", audio: "musica1.mp3",
+        body: `No sé por dónde empezar, porque cada vez que me preguntas si te quiero, lo único que viene a mi mente es todo lo que quisiera decirte mirándote a los ojos. Aunque al final seamos compañeros de trabajo y ese sea nuestro lugar ahora, a veces cuesta ordenar lo que uno siente cuando alguien se vuelve tan especial sin avisar.\n\nA veces me pregunto si fue coincidencia o destino que nuestros caminos se cruzaran. No sé exactamente qué detonó todo esto, pero sí sé que hubo algo en tu forma de ser que me atrapó: tu carácter, tu locura, tu manera de hablar, tus ocurrencias y esa chispa tan tuya hicieron que me fuera enamorando poco a poco, incluso soñando con cosas muy bonitas a tu lado.`,
+        question: "¿Cuál fue el primer momento o detalle en el que sentiste que nuestra conexión se volvió distinta?" },
+      { id: 2, title: "Día 2: Las cosas sencillas que imaginé contigo", audio: "musica2.mp3",
+        body: `Quería tantas cosas contigo, incluso las más sencillas: caminar de tu mano un ratito, abrazarte sintiendo que el tiempo se detiene, quedarme un poco más a tu lado, dormirme sobre tu pecho mientras acaricias mi cabello y encontrar en tus brazos esa calma.\n\nTambién imaginé salir contigo de noche, compartir una copa, reírnos de cualquier tontería y olvidarnos por un momento de todo lo demás. Quería vivir contigo una de esas noches largas donde no apura el amanecer, aunque fuera una sola vez.\n\nY quizás lo que más deseaba era alargar el tiempo cuando estaba contigo; que el trabajo durara un poco más solo para verte más, conversar más y decirte con calma todo lo bonito que a veces se quedaba guardado por timidez.`,
+        question: "¿Cuál de las cosas sencillas que imaginé contigo (caminar de la mano, un abrazo largo o conversar sin ver la hora) te habría gustado vivir primero?" },
+      { id: 3, title: "Día 3: Lo genuino de mi cariño", audio: "musica3.mp3",
+        body: `El tiempo pasó y varias veces pensé en pedirte que te quedaras un ratito más, en disfrutar un poco más de tu compañía, aunque a veces me frenara el miedo a escuchar un no. Lo mismo me pasaba al intentar leer tus respuestas o tus dudas; me aferraba a pequeños gestos y momentos porque nacían de un cariño muy real.\n\nHoy lo veo con más calma y no me pesa haber soñado tan bonito. Hubo momentos en los que me cuestioné por haberme ilusionado tanto, pero la verdad es que nunca es un error sentir algo sincero. Al contrario: me alegra saber que, cuando algo me importa de verdad, lo siento con claridad y sin medias tintas.`,
+        question: "¿Qué es lo que más valoras de que alguien te quiera con sinceridad, incluso en silencio?" },
+      { id: 4, title: "Día 4: Respetar tus tiempos y cuidar los míos", audio: "musica4.mp3",
+        body: `A veces pienso que nos faltaron más espacios para hablar con total naturalidad, sin presión ni miedo a incomodar. Me habría encantado conocerte aún más allá de la oficina: en tus días buenos, en tus bajones, cuando necesitas desahogarte o cuando solo quieres charlar de cualquier cosa.\n\nAl mismo tiempo, tengo muy claro que nadie puede forzar lo que siente, y respeto totalmente tu espacio y tus tiempos, igual que cuido los míos. No te culpo por nada ni busco complicarte las cosas; simplemente me gustaste de verdad y quise compartir algo bonito contigo.`,
+        question: "¿Qué necesitas para sentirte cómoda y en paz cuando alguien se acerca a ti?" },
+      { id: 5, title: "Día 5: Lo bueno que me dejaste", audio: "musica5.mp3",
+        body: `Nada de todo esto borra lo bueno que vivimos: hubo alegría real al verte llegar, al imaginar escenas contigo y al sentir esa emoción tan genuina cada día. No sé qué recordarás tú de todos estos ratos, y no escribo esto para pedir una respuesta por compromiso, sino para que supieras lo que representaste para mí y lo valioso que fue compartir ese tiempo contigo.\n\nSi en algún momento me adelanté a una historia que no se dio igual para los dos, prefiero quedarme con lo mejor: que quise de verdad, que disfruté de tu compañía y que me llevo un recuerdo muy bonito de ti.`,
+        question: "¿Qué recuerdo o conversación nuestra te gustaría guardar con una sonrisa?" },
+      { id: 6, title: "Día 6: Un «te quiero» en paz", audio: "musica6.mp3",
+        body: `Si alguna vez te preguntaste si te quería, la respuesta siempre fue sí, mucho más de lo que alcancé a decir. Hoy te escribo no para cambiar tu mirada ni para exigir nada, sino para cerrar esta etapa con gratitud y cariño.\n\nOjalá la vida te dé muchísimos motivos para sonreír y alguien que te acompañe justo como deseas, con claridad y sin dudas. Y ojalá yo también encuentre un vínculo donde el cariño sea mutuo y fluya con naturalidad.\n\nGracias por despertar tanto en mí, por tu risa y por haber sido un capítulo tan bonito. Hoy acepto lo que somos —compañeros de trabajo y un muy buen recuerdo— y te deseo siempre lo mejor.\n\nCon mucho cariño, de alguien que te quiso de verdad.`,
+        question: "Si pudieras dejarme una palabra o un deseo para este nuevo ciclo, ¿cuál sería?" }
+    ];
+
+    let state = {
+      proyecto: "6-cartas",
+      cartas: {
+        "1": { titulo: LETTERS[0].title, cuerpo: "", actualizadoEn: null },
+        "2": { titulo: LETTERS[1].title, cuerpo: "", actualizadoEn: null },
+        "3": { titulo: LETTERS[2].title, cuerpo: "", actualizadoEn: null },
+        "4": { titulo: LETTERS[3].title, cuerpo: "", actualizadoEn: null },
+        "5": { titulo: LETTERS[4].title, cuerpo: "", actualizadoEn: null },
+        "6": { titulo: LETTERS[5].title, cuerpo: "", actualizadoEn: null }
+      },
+      respuestas: [],
+      carta_vuelta: { cuerpo: "", sellada: false, actualizadoEn: null },
+      progreso: {
+        fechaInicio: null,
+        desbloqueadas: 1,
+        siguienteDesbloqueoEn: null,
+        ultimoDesbloqueo: null
+      }
+    };
+
+    let previewMode = false;
+    let currentLetter = null;
+    const audioPlayer = new Audio();
+    audioPlayer.loop = true;
+    audioPlayer.volume = 0.4;
+
+    const sparklesEl = document.getElementById("sparkles");
+    for (let i = 0; i < 24; i++) {
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      s.style.left = Math.random() * 100 + "%";
+      s.style.animationDuration = (12 + Math.random() * 14) + "s";
+      s.style.animationDelay = (-Math.random() * 15) + "s";
+      sparklesEl.appendChild(s);
+    }
+
+    function startOfDay(dateLike) {
+      const d = new Date(dateLike);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function nextMidnightDate() {
+      const d = new Date();
+      d.setHours(24, 0, 0, 0);
+      return d;
+    }
+
+    function getCalendarUnlockedCount() {
+      if (!state.progreso?.fechaInicio) return 1;
+      const start = startOfDay(state.progreso.fechaInicio);
+      const today = startOfDay(new Date());
+      const diffDays = Math.floor((today - start) / 86400000);
+      return Math.min(6, Math.max(1, diffDays + 1));
+    }
+
+    function getAnsweredCountInOrder() {
+      const answeredIds = new Set((state.respuestas || []).map(r => Number(r.cartaId)));
+      let count = 0;
+      for (let i = 1; i <= 6; i++) {
+        if (answeredIds.has(i)) count = i;
+        else break;
+      }
+      return count;
+    }
+
+    function getEffectiveUnlockedCount() {
+      if (previewMode) return 6;
+      const byClock = getCalendarUnlockedCount();
+      const answeredSeq = getAnsweredCountInOrder();
+      return Math.min(6, Math.max(1, Math.min(byClock, answeredSeq + 1)));
+    }
+
+    function isTestTeQuiero(entry) {
+      return Number(entry?.cartaId) === 1
+        && String(entry?.respuesta || "").trim().toLowerCase() === "te quiero";
+    }
+
+    function normalizeState(raw) {
+      const shouldPurgeTest = !localStorage.getItem(PURGE_TEST_KEY);
+      const respuestasRaw = Array.isArray(raw?.respuestas) ? raw.respuestas : [];
+      const respuestas = shouldPurgeTest
+        ? respuestasRaw.filter(r => !isTestTeQuiero(r))
+        : respuestasRaw;
+      const fechaInicio = raw?.progreso?.fechaInicio
+        || respuestas[0]?.fecha
+        || raw?.progreso?.ultimoDesbloqueo
+        || new Date().toISOString();
+      return {
+        proyecto: raw?.proyecto || "6-cartas",
+        cartas: raw?.cartas && typeof raw.cartas === "object" ? raw.cartas : state.cartas,
+        respuestas,
+        carta_vuelta: raw?.carta_vuelta && typeof raw.carta_vuelta === "object"
+          ? raw.carta_vuelta
+          : { cuerpo: "", sellada: false, actualizadoEn: null },
+        progreso: {
+          fechaInicio,
+          desbloqueadas: Number(raw?.progreso?.desbloqueadas) || 1,
+          siguienteDesbloqueoEn: nextMidnightDate().toISOString(),
+          ultimoDesbloqueo: raw?.progreso?.ultimoDesbloqueo || null
+        }
+      };
+    }
+
+    function mergeStates(cloudState, localState) {
+      const byId = new Map();
+      (cloudState.respuestas || []).forEach(r => byId.set(r.cartaId, r));
+      (localState.respuestas || []).forEach(r => {
+        const prev = byId.get(r.cartaId);
+        if (!prev || new Date(r.fecha).getTime() >= new Date(prev.fecha).getTime()) {
+          byId.set(r.cartaId, r);
+        }
+      });
+
+      const cloudReplyTime = new Date(cloudState.carta_vuelta?.actualizadoEn || 0).getTime();
+      const localReplyTime = new Date(localState.carta_vuelta?.actualizadoEn || 0).getTime();
+      const carta_vuelta = localReplyTime > cloudReplyTime || (localState.carta_vuelta?.cuerpo && !cloudState.carta_vuelta?.cuerpo)
+        ? localState.carta_vuelta
+        : cloudState.carta_vuelta;
+
+      const startCandidates = [
+        cloudState.progreso?.fechaInicio,
+        localState.progreso?.fechaInicio
+      ].filter(Boolean).map(d => new Date(d).getTime()).filter(n => !Number.isNaN(n));
+      const fechaInicio = startCandidates.length
+        ? new Date(Math.min(...startCandidates)).toISOString()
+        : new Date().toISOString();
+
+      return {
+        proyecto: cloudState.proyecto || localState.proyecto || "6-cartas",
+        cartas: cloudState.cartas || localState.cartas,
+        respuestas: Array.from(byId.values()),
+        carta_vuelta,
+        progreso: {
+          fechaInicio,
+          desbloqueadas: Math.max(Number(cloudState.progreso?.desbloqueadas) || 1, Number(localState.progreso?.desbloqueadas) || 1),
+          siguienteDesbloqueoEn: nextMidnightDate().toISOString(),
+          ultimoDesbloqueo: cloudState.progreso?.ultimoDesbloqueo || localState.progreso?.ultimoDesbloqueo || null
+        }
+      };
+    }
+
+    function unlockApp() {
+      const val = document.getElementById("pwd-input").value.trim().toLowerCase();
+      if (val === PASSWORD) {
+        document.getElementById("lock-screen").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        loadData();
+      } else {
+        document.getElementById("pwd-error").textContent = "Contraseña incorrecta. Intenta de nuevo.";
+      }
+    }
+
+    document.getElementById("pwd-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    async function loadData() {
+      const firstPurge = !localStorage.getItem(PURGE_TEST_KEY);
+      if (firstPurge) {
+        ["cartas_buzon_backup_v1", "cartas_buzon_backup_v2", "cartas_buzon_backup_v3", "cartas_buzon_backup_v4", "cartas_buzon_backup_v5"]
+          .forEach(k => localStorage.removeItem(k));
+        localStorage.setItem(PURGE_TEST_KEY, "1");
+      }
+
+      let localState = null;
+
+      try {
+        const rawLocal = localStorage.getItem(LOCAL_KEY);
+        if (rawLocal) localState = normalizeState(JSON.parse(rawLocal));
+      } catch (e) {}
+
+      let cloudOk = false;
+      try {
+        const res = await fetch(NPOINT_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const cloudState = normalizeState(await res.json());
+        state = localState ? mergeStates(cloudState, localState) : cloudState;
+        if (!state.progreso.fechaInicio) state.progreso.fechaInicio = new Date().toISOString();
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+        cloudOk = true;
+      } catch (e) {
+        if (localState) state = localState;
+        else if (!state.progreso.fechaInicio) state.progreso.fechaInicio = new Date().toISOString();
+      }
+
+      const clockCount = getCalendarUnlockedCount();
+      if (clockCount > (state.progreso.desbloqueadas || 1)) {
+        state.progreso.desbloqueadas = clockCount;
+        state.progreso.ultimoDesbloqueo = new Date().toISOString();
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+        if (cloudOk) await saveData();
+      }
+      renderAll();
+    }
+
+    async function saveData() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      try {
+        const res = await fetch(NPOINT_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderAll() {
+      renderEnvelopes();
+      renderAnswers();
+      document.getElementById("reply-letter-text").value = state.carta_vuelta?.cuerpo || "";
+      updateCountdown();
+    }
+
+    function renderEnvelopes() {
+      const grid = document.getElementById("envelopes-grid");
+      grid.innerHTML = "";
+      const clockUnlocked = previewMode ? 6 : getCalendarUnlockedCount();
+      const effectiveUnlocked = getEffectiveUnlockedCount();
+
+      LETTERS.forEach(letter => {
+        const answered = state.respuestas.find(r => r.cartaId === letter.id);
+        const isLocked = letter.id > effectiveUnlocked;
+        let tag = "♪ Abrir sobre";
+        if (answered) {
+          tag = "✓ Leída y respondida";
+        } else if (letter.id > clockUnlocked) {
+          tag = "🔒 Se habilita a las 00:00";
+        } else if (isLocked) {
+          tag = "🔒 Responde la carta anterior primero";
+        }
+
+        const div = document.createElement("div");
+        div.className = "envelope" + (isLocked ? " locked" : "");
+        div.innerHTML = `
+          <div class="wax-seal">${letter.id}</div>
+          <h3>${letter.title}</h3>
+          <div class="status-tag">${tag}</div>
+        `;
+        if (!isLocked) div.onclick = () => openLetter(letter);
+        grid.appendChild(div);
+      });
+    }
+
+    function renderAnswers() {
+      const list = document.getElementById("answers-list");
+      if (!state.respuestas.length) {
+        list.innerHTML = `<p style="color:var(--text-soft);">Aún no hay respuestas guardadas.</p>`;
+        return;
+      }
+      list.innerHTML = state.respuestas
+        .slice()
+        .sort((a, b) => a.cartaId - b.cartaId)
+        .map(r => `
+          <div class="answer-item">
+            <small>Día ${r.cartaId} • ${new Date(r.fecha).toLocaleString()}</small>
+            <strong>${r.pregunta}</strong>
+            <p style="margin-top:0.35rem;">${r.respuesta}</p>
+          </div>
+        `).join("");
+    }
+
+    function openLetter(letter) {
+      if (letter.id > getEffectiveUnlockedCount()) return;
+      currentLetter = letter;
+      document.getElementById("modal-title").textContent = letter.title;
+      document.getElementById("modal-body").textContent = letter.body;
+      document.getElementById("modal-question").textContent = letter.question;
+
+      const existing = state.respuestas.find(r => r.cartaId === letter.id);
+      const textarea = document.getElementById("modal-answer");
+      const saveBtn = document.querySelector(".question-box .btn-primary");
+      const fb = document.getElementById("answer-feedback");
+
+      if (existing) {
+        textarea.value = existing.respuesta;
+        textarea.readOnly = true;
+        textarea.style.background = "#efe5f6";
+        textarea.style.cursor = "not-allowed";
+        saveBtn.style.display = "none";
+        fb.textContent = "✓ Respuesta enviada (ya no se puede modificar)";
+      } else {
+        textarea.value = "";
+        textarea.readOnly = false;
+        textarea.style.background = "#fff";
+        textarea.style.cursor = "text";
+        saveBtn.style.display = "inline-block";
+        fb.textContent = "";
+      }
+
+      document.getElementById("audio-label").textContent = "♪ " + letter.audio;
+      audioPlayer.src = letter.audio;
+      audioPlayer.currentTime = 0;
+      audioPlayer.play().catch(() => {});
+      document.getElementById("audio-toggle").textContent = "Pausar";
+      document.getElementById("letter-modal").classList.add("open");
+    }
+
+    function closeLetter() {
+      document.getElementById("letter-modal").classList.remove("open");
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+    }
+
+    function toggleAudio() {
+      const btn = document.getElementById("audio-toggle");
+      if (audioPlayer.paused) { audioPlayer.play().catch(() => {}); btn.textContent = "Pausar"; }
+      else { audioPlayer.pause(); btn.textContent = "Reproducir"; }
+    }
+
+    function toggleMute() {
+      audioPlayer.muted = !audioPlayer.muted;
+      document.getElementById("audio-mute").textContent = audioPlayer.muted ? "Activar" : "Silenciar";
+    }
+
+    async function submitAnswer() {
+      const existing = state.respuestas.find(r => r.cartaId === currentLetter.id);
+      if (existing) return;
+
+      const text = document.getElementById("modal-answer").value.trim();
+      const fb = document.getElementById("answer-feedback");
+      if (!text) { fb.textContent = "Escribe algo antes de guardar."; return; }
+
+      const nowISO = new Date().toISOString();
+      state.respuestas.push({
+        cartaId: currentLetter.id,
+        pregunta: currentLetter.question,
+        respuesta: text,
+        fecha: nowISO
+      });
+
+      const clockCount = getCalendarUnlockedCount();
+      state.progreso.desbloqueadas = Math.max(state.progreso.desbloqueadas || 1, clockCount);
+      state.progreso.siguienteDesbloqueoEn = nextMidnightDate().toISOString();
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+
+      const textarea = document.getElementById("modal-answer");
+      textarea.readOnly = true;
+      textarea.style.background = "#efe5f6";
+      textarea.style.cursor = "not-allowed";
+      document.querySelector(".question-box .btn-primary").style.display = "none";
+      renderAll();
+
+      const canReadNextNow = (currentLetter.id + 1) <= clockCount;
+      fb.textContent = "Guardando...";
+      await saveData();
+      fb.textContent = canReadNextNow
+        ? "✓ Guardada. Ya puedes abrir la siguiente carta"
+        : "✓ Guardada. La siguiente se habilitará a las 00:00";
+    }
+
+    async function saveReplyLetter() {
+      const body = document.getElementById("reply-letter-text").value.trim();
+      state.carta_vuelta = { cuerpo: body, sellada: body.length > 0, actualizadoEn: new Date().toISOString() };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      const status = document.getElementById("reply-status");
+      status.textContent = "Guardando...";
+      await saveData();
+      status.textContent = "✓ Carta sellada y guardada";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-buzon").style.display = name === "buzon" ? "block" : "none";
+      document.getElementById("tab-respuestas").classList.toggle("active", name === "respuestas");
+      document.getElementById("tab-devuelta").classList.toggle("active", name === "devuelta");
+    }
+
+    function togglePreview() {
+      previewMode = !previewMode;
+      document.getElementById("preview-btn").textContent = previewMode ? "Desactivar modo vista previa" : "Activar modo vista previa";
+      renderEnvelopes();
+    }
+
+    let lastClockCount = 1;
+    function updateCountdown() {
+      const el = document.getElementById("countdown-banner");
+      if (!el) return;
+      const now = new Date();
+      const midnight = nextMidnightDate();
+      const diff = Math.max(0, midnight - now);
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = n => String(n).padStart(2, "0");
+
+      const clockCount = previewMode ? 6 : getCalendarUnlockedCount();
+      if (clockCount !== lastClockCount) {
+        lastClockCount = clockCount;
+        renderEnvelopes();
+      }
+
+      const effectiveCount = getEffectiveUnlockedCount();
+      const pendingByAnswer = clockCount > effectiveCount;
+      const extraNote = pendingByAnswer
+        ? ` • Pendiente: responde la carta ${effectiveCount} para abrir la ${effectiveCount + 1}`
+        : "";
+
+      el.innerHTML = `Próximo cambio de fecha (00:00): <strong>${pad(h)}:${pad(m)}:${pad(s)}</strong> • Habilitadas por reloj: <strong>${clockCount}/6</strong> • Respondidas: <strong>${state.respuestas.length}/6</strong>${extraNote}`;
+    }
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
